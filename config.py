@@ -14,6 +14,7 @@ class Config:
         ("json", "xml"),
         ("xml", "json"),
         ("md", "html"),
+        ("yaml", "json")
     ]
 
     TAILLE_MAX_OCTETS = 2 * 1024 * 1024  # 2 Mo
