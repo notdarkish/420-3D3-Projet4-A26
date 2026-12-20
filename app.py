@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template, request, send_file, flash, redirect, url_for
+from flask import Flask, render_template, request, send_file, flash, redirect, url_for, jsonify
 from config import Config
 from convertisseurs import FabriqueConvertisseur
 
@@ -19,6 +19,7 @@ def index():
 
 @app.route("/convertir", methods=["POST"])
 def convertir():
+    config = Config()
     fichier = request.files.get("fichier")
     format_cible = request.form.get("format_cible")
 
@@ -38,8 +39,9 @@ def convertir():
         return redirect(url_for("index"))
 
     try:
-        convertisseur = FabriqueConvertisseur.creer(format_source, format_cible)
+        convertisseur = FabriqueConvertisseur.creer(extension, format_cible)
         resultat = convertisseur.convertir(contenu.decode("utf-8"))
+        config.incrementer_conversions()
     except Exception as e:
         flash(f"Erreur lors de la conversion : {e}")
         return redirect(url_for("index"))
@@ -53,6 +55,14 @@ def convertir():
 
     return send_file(chemin_sortie, as_attachment=True, download_name=nom_sortie)
 
+@app.route("/stats")
+def stats():
+    config = Config()
+    return jsonify({
+        "nb_conversions": config.nb_conversions(),
+        "formats_supportes": config.FORMATS_SUPPORTES,
+        "taille_max_octets": config.TAILLE_MAX_OCTETS,
+    })
 
 if __name__ == "__main__":
     app.run(debug=True)
